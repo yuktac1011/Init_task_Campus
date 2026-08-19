@@ -26,7 +26,8 @@ export const registerForEvent = async (id, userData) => {
 
 export const fetchEventRegistrations = async (id) => {
     const res = await fetch(`${API_URL}/events/${id}/registrations`);
-    return res.json();
+    const data = await res.json();
+    return data.data;
 };
 
 export const createEvent = async (eventData) => {
