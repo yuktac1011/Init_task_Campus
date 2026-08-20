@@ -41,10 +41,13 @@ function EventDetails() {
     try {
       const response = await registerForEvent(id, formData);
       if (response.error) {
-        setError(response.error);
-      } else {
-        setSuccess('Successfully registered for the event!');
-      }
+    setError(response.error);
+} else {
+    setSuccess('Successfully registered for the event!');
+
+    const updatedEvent = await fetchEventById(id);
+    setEvent(updatedEvent);
+}
     } catch (err) {
       setError('An error occurred during registration.');
     } finally {
