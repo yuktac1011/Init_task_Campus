@@ -22,17 +22,22 @@ function AdminDashboard() {
   };
 
   const handleViewRegistrations = async (eventId) => {
-    setSelectedEventId(eventId);
-    setRegError('');
-    try {
-      const data = await fetchEventRegistrations(eventId);
-      setRegistrations(data);
-      
-    } catch (err) {
-      setRegError('Failed to load registrations. Check console for details.');
-      console.error(err);
-    }
-  };
+  console.log("View Regs clicked:", eventId);
+
+  setSelectedEventId(eventId);
+  setRegError('');
+
+  try {
+    const data = await fetchEventRegistrations(eventId);
+
+    console.log("Registration API response:", data);
+
+    setRegistrations(data.data || []);
+  } catch (err) {
+    console.error("Registration error:", err);
+    setRegError('Failed to load registrations.');
+  }
+};
 
   const handleDeleteEvent = async (id) => {
     if (window.confirm('Are you sure you want to delete this event?')) {

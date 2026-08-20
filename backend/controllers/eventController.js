@@ -33,10 +33,27 @@ exports.createEvent = async (req, res) => {
 
 exports.deleteEvent = async (req, res) => {
     const eventId = parseInt(req.params.id);
+
     let events = readData('events.json');
-    
+
+    const eventExists = events.some(e => e.id === eventId);
+
+    if (!eventExists) {
+        return res.status(404).json({
+            error: "Event not found"
+        });
+    }
+
     events = events.filter(e => e.id !== eventId);
-    
-    await writeData('events.json', events, res);
+
+    let registrations = readData('registrations.json');
+
+    registrations = registrations.filter(
+        r => r.eventId !== eventId
+    );
+
+    await writeData('events.json', events);
+    await writeData('registrations.json', registrations);
+
     res.json({ success: true });
 };
