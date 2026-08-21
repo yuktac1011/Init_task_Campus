@@ -18,17 +18,17 @@ function EventDetails() {
     userId: Math.floor(Math.random() * 1000) + 10 // Simulating logged-in user
   });
 
+   const loadEvent = async () => {
+    try {
+      const data = await fetchEventById(id);
+      setEvent(data);
+    } catch (err) {
+      setError('Event not found or failed to load.');
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const loadEvent = async () => {
-      try {
-        const data = await fetchEventById(id);
-        setEvent(data);
-      } catch (err) {
-        setError('Event not found or failed to load.');
-      } finally {
-        setLoading(false);
-      }
-    };
     loadEvent();
   }, [id]);
 
@@ -41,10 +41,11 @@ function EventDetails() {
     try {
       const response = await registerForEvent(id, formData);
       if (response.error) {
-        setError(response.error);
-      } else {
-        setSuccess('Successfully registered for the event!');
-      }
+  setError(response.error);
+} else {
+  setSuccess('Successfully registered for the event!');
+  loadEvent(); // Refetch event details to update available seats immediately
+}
     } catch (err) {
       setError('An error occurred during registration.');
     } finally {

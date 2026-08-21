@@ -16,7 +16,7 @@ exports.getEventRegistrations = (req, res) => {
     const eventId = parseInt(req.params.id);
     const registrations = readData('registrations.json').filter(r => r.eventId === eventId);
     
-    res.json({ data: registrations });
+    res.json(registrations);
 };
 
 exports.createEvent = async (req, res) => {
@@ -38,5 +38,8 @@ exports.deleteEvent = async (req, res) => {
     events = events.filter(e => e.id !== eventId);
     
     await writeData('events.json', events, res);
+    let registrations = readData('registrations.json');
+registrations = registrations.filter(r => r.eventId !== eventId);
+await writeData('registrations.json', registrations, res);
     res.json({ success: true });
 };

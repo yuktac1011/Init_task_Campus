@@ -3,6 +3,9 @@ const { readData, writeData } = require('../utils/fileStorage');
 exports.registerForEvent = async (req, res) => {
     const eventId = parseInt(req.params.id);
     const { userId } = req.body; 
+    if (!userId) {
+    return res.status(400).json({ error: "userId is required" });
+}
     
     const events = readData('events.json');
     const eventIndex = events.findIndex(e => e.id === eventId);
@@ -13,14 +16,19 @@ exports.registerForEvent = async (req, res) => {
 
     const event = events[eventIndex];
 
-    if (event.registered >= event.capacity) {
-        return res.status(200).json({ error: "Event is full" });
-    }
-
-    // Simulate async operation (e.g. fetching user data or slow I/O)
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    const registrations = readData('registrations.json');
+const freshEvents = readData('events.json');
+const freshIndex = freshEvents.findIndex(e => e.id === eventId);
+if (freshEvents[freshIndex].registered >= freshEvents[freshIndex].capacity) {
+    return res.status(400).json({ error: "Event is full" });
+}
+
+const registrations = readData('registrations.json');
+    const alreadyRegistered = registrations.find(r => r.eventId === eventId && r.userId === parseInt(userId));
+if (alreadyRegistered) {
+    return res.status(400).json({ error: "Already registered for this event" });
+}
 
     const newRegistration = {
         id: Date.now(),
